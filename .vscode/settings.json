@@ -1,5 +1,6 @@
 {
     "conventionalCommits.scopes": [
-        "Container files (Docker/Podman)"
+        "Container files (Docker/Podman)",
+        "Scripts"
     ]
 }
