@@ -24,6 +24,11 @@ EOF
 }
 
 run_comfyui() {
+  if ! models_present; then
+    echo "Required models are missing; downloading them first."
+    download_models || return 1
+  fi
+
   mkdir -p "$COMFY_DIR"/{output,custom_nodes,user}
   mkdir -p "$COMFY_DIR"/models/{checkpoints,loras,vae,clip,text_encoders,diffusion_models,controlnet,upscale_models}
 
@@ -43,6 +48,12 @@ run_comfyui() {
     -v "$COMFY_DIR/custom_nodes:/app/custom_nodes" \
     -v "$COMFY_DIR/user:/app/user" \
     comfyui
+}
+
+models_present() {
+  [[ -s "$COMFY_DIR/models/diffusion_models/z_image_turbo_bf16.safetensors" &&
+    -s "$COMFY_DIR/models/text_encoders/qwen_3_4b.safetensors" &&
+    -s "$COMFY_DIR/models/vae/ae.safetensors" ]]
 }
 
 clear_comfy() {
@@ -71,17 +82,17 @@ download_models() {
   mkdir -p "$COMFY_DIR"/models/{diffusion_models,text_encoders,vae}
 
   echo "Downloading Z Image Turbo bf16"
-  wget -c -P "$COMFY_DIR/models/diffusion_models" "$base/diffusion_models/z_image_turbo_bf16.safetensors"
+  wget -c -P "$COMFY_DIR/models/diffusion_models" "$base/diffusion_models/z_image_turbo_bf16.safetensors" || return 1
 
   echo
   echo "Downloading Qwen text encoder"
-  wget -c -P "$COMFY_DIR/models/text_encoders" "$base/text_encoders/qwen_3_4b.safetensors"
+  wget -c -P "$COMFY_DIR/models/text_encoders" "$base/text_encoders/qwen_3_4b.safetensors" || return 1
   # Smaller alternative, easier on 16 GB of RAM:
   # wget -c -P "$COMFY_DIR/models/text_encoders" "$base/text_encoders/qwen_3_4b_fp8_mixed.safetensors"
 
   echo
   echo "Downloading VAE (ae)"
-  wget -c -P "$COMFY_DIR/models/vae" "$base/vae/ae.safetensors"
+  wget -c -P "$COMFY_DIR/models/vae" "$base/vae/ae.safetensors" || return 1
 }
 
 action="${1:-help}"
